@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon Fulfillment Center - Role Relationships</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            color: #ff9900;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            color: #a0a0a0;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .flow-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            margin-top: 30px;
+        }
+        
+        .flow-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .role-card {
+            background: linear-gradient(135deg, #2a2a4a 0%, #1e1e3a 100%);
+            border: 2px solid #ff9900;
+            border-radius: 12px;
+            padding: 20px;
+            min-width: 280px;
+            max-width: 320px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(255, 153, 0, 0.2);
+        }
+        
+        .role-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(255, 153, 0, 0.4);
+            border-color: #ffb84d;
+        }
+        
+        .role-card.active {
+            background: linear-gradient(135deg, #ff9900 0%, #ff7700 100%);
+            border-color: #fff;
+        }
+        
+        .role-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #ff9900;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .role-card.active .role-title {
+            color: #fff;
+        }
+        
+        .role-tag {
+            display: inline-block;
+            background: rgba(255, 153, 0, 0.2);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.7em;
+            color: #ffb84d;
+        }
+        
+        .role-card.active .role-tag {
+            background: rgba(255, 255, 255, 0.3);
+            color: #fff;
+        }
+        
+        .role-responsibility {
+            font-size: 0.95em;
+            color: #d0d0d0;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+        
+        .role-card.active .role-responsibility {
+            color: #fff;
+        }
+        
+        .role-connections {
+            font-size: 0.85em;
+            color: #a0a0a0;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 153, 0, 0.3);
+        }
+        
+        .role-card.active .role-connections {
+            color: rgba(255, 255, 255, 0.9);
+            border-top-color: rgba(255, 255, 255, 0.4);
+        }
+        
+        .role-tools {
+            font-size: 0.8em;
+            color: #888;
+            margin-top: 8px;
+            font-style: italic;
+        }
+        
+        .role-card.active .role-tools {
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .arrow {
+            font-size: 2em;
+            color: #ff9900;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+        
+        .section-label {
+            width: 100%;
+            text-align: center;
+            font-size: 1.3em;
+            color: #ff9900;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .legend {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255, 153, 0, 0.1);
+            border-radius: 10px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+        }
+        
+        .legend-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+        
+        .detail-panel {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #2a2a4a 0%, #1e1e3a 100%);
+            border: 3px solid #ff9900;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+        
+        .detail-panel.show {
+            display: block;
+        }
+        
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+        }
+        
+        .overlay.show {
+            display: block;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #ff9900;
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: all 0.3s ease;
+        }
+        
+        .close-btn:hover {
+            background: #ff7700;
+            transform: rotate(90deg);
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            .role-card {
+                min-width: 100%;
+            }
+            .flow-section {
+                flex-direction: column;
+            }
+            .arrow {
+                transform: rotate(90deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏢 Amazon Fulfillment Center</h1>
+        <p>Operational Strategy & People Analytics - Role Relationships</p>
+    </div>
+    
+    <div class="container">
+        <div class="flow-chart">
+            <!-- Management Layer -->
+            <div class="flow-section">
+                <div class="section-label">📊 Management Layer</div>
+            </div>
+            <div class="flow-section">
+                <div class="role-card" data-role="manager">
+                    <div class="role-title">
+                        Area Manager
+                        <span class="role-tag">Leadership</span>
+                    </div>
+                    <div class="role-responsibility">
+                        Manages entire zones, ensuring productivity, safety, and quality standards are met.
+                    </div>
+                    <div class="role-connections">
+                        <strong>Works with:</strong> Reports to Area Managers, collaborates with frontline workers
+                    </div>
+                    <div class="role-tools">
+                        🔧 Tools: AWS, tracking software
+                    </div>
+                </div>
+                
+                <div class="role-card" data-role="assistant">
+                    <div class="role-title">
+                        Process Assistant
+                        <span class="role-tag">Team Lead</span>
+                    </div>
+                    <div class="role-responsibility">
+                        Oversees small teams, monitors performance, and ensures targets are met.
+                    </div>
+                    <div class="role-connections">
+                        <strong>Works with:</strong> Leads Process Assistants and coordinates between upper management and floor teams
+                    </div>
+                    <div class="role-tools">
+                        🔧 Tools: AWS, tracking software
+                    </div>
+                </div>
+            </div>
+            
+            <div class="arrow">↓</div>
+            
+            <!-- Support Layer -->
+            <div class="flow-section">
+                <div class="section-label">🎓 Support & Training</div>
+            </div>
+            <div class="flow-section">
+                <div class="role-card" data-role="ambassador">
+                    <div class="role-title">
+                        Learning Ambassador
+                        <span class="role-tag">Most Important</span>
+                    </div>
+                    <div class="role-responsibility">
+                        Train new employees, answer questions to guide new employees, make known and remind employees of best practices in safety and process.
+                    </div>
+                    <div class="role-connections">
+                        <strong>Supports:</strong> All roles, especially new hires
+                    </div>
+                    <div class="role-tools">
+                        🔧 Tools: Learning software, scanners
+                    </div>
+                </div>
+                
+                <div class="role-card" data-role="technician">
+                    <div class="role-title">
+                        Robotics Technician
+                        <span class="role-tag">Technical</span>
+                    </div>
+                    <div class="role-responsibility">
+                        Maintains the robots and systems that move inventory and assists when automated processes fail.
+                    </div>
+                    <div class="role-connections">
+                        <strong>Works with:</strong> Pickers and Stowers when machines misplace or stall items
+                    </div>
+                    <div class="role-tools">
+                        🔧 Tools: Custom safety equipment, AWS
+                    </div>
+                </div>
+            </div>
+            
+            <div class="arrow">↓</div>
+            
+            <!-- Operations Flow -->
+            <div class="flow-section">
+                <div class="section-label">📦 Core Operations Flow</div>
+            </div>
+            <div class="flow-section">
+                <div class="role-card" data-role="stower">
+                    <div class="role-title">
+                        Stower
+                        <span class="role-tag">Inventory In</span>
+                    </div>
+                    <div class="role-responsibility">
+                        Places incoming products onto warehouse shelf-bots to keep things organized for inventory and pickers.
+                    </div>
+                    <div class="role-connections">
+                        <strong>Works with:</strong> Pickers in maintaining current inventory
+                    </div>
+                    <div class="role-tools">
+                        🔧 Tools: Robotic shelves, sorting software, scanners
+                    </div>
+                </div>
+                
+                <span class="arrow">→</span>
+                
+                <div class="role-card" data-role="picker">
+                    <div class="role-title">
+                        Picker
+                        <span class="role-tag">Order Prep</span>
+                    </div>
+                    <div class="role-responsibility">
+                        Retrieves products from shelves according to customer orders using scanning devices.
+                    </div>
+                    <div class="role-connections">
+                        <strong>Works with:</strong> Relies on Stowers to keep items organized and on Packers to prepare orders
+                    </div>
+                    <div class="role-tools">
+                        🔧 Tools: Scanners, robotic shelves, fulfillment software
+                    </div>
+                </div>
+                
+                <span class="arrow">→</span>
+                
+                <div class="role-card" data-role="packer">
+                    <div class="role-title">
+                        Packer
+                        <span class="role-tag">Final Check</span>
+                    </div>
+                    <div class="role-responsibility">
+                        Packs items into boxes, adds protection, and labels packages for shipment.
+                    </div>
+                    <div class="role-connections">
+                        <strong>Works with:</strong> Depends on Pickers for correct items and hands off to Shipping Associates
+                    </div>
+                    <div class="role-tools">
+                        🔧 Tools: Scanners, fulfillment software
+                    </div>
+                </div>
+            </div>
+            
+            <div class="arrow">↓</div>
+            
+            <div class="flow-section" style="justify-content: center;">
+                <div style="text-align: center; padding: 20px; background: rgba(255, 153, 0, 0.2); border-radius: 10px; border: 2px dashed #ff9900;">
+                    <div style="font-size: 2em; margin-bottom: 10px;">📮</div>
+                    <div style="font-size: 1.3em; font-weight: bold; color: #ff9900;">Shipping & Customer Delivery</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-box" style="background: #ff9900;"></div>
+                <span>Click any role for detailed information</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box" style="background: linear-gradient(135deg, #2a2a4a 0%, #1e1e3a 100%); border: 2px solid #ff9900;"></div>
+                <span>Operational roles work in sequence</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="overlay" id="overlay"></div>
+    <div class="detail-panel" id="detailPanel">
+        <button class="close-btn" onclick="closeDetail()">×</button>
+        <div id="detailContent"></div>
+    </div>
+    
+    <script>
+        const roleData = {
+            ambassador: {
+                title: "Learning Ambassador",
+                responsibility: "Train new employees, answer questions to guide new employees, make known and remind employees of best practices in safety and process.",
+                connections: "Supports all roles, especially new hires.",
+                importance: "This role is vital to the training process, the flow of work, and staff support.",
+                tools: "Learning software, scanners",
+                note: "Most important role on the floor"
+            },
+            stower: {
+                title: "Stower",
+                responsibility: "Places incoming products onto warehouse shelf-bots to keep things organized for inventory and pickers.",
+                connections: "Works closely with Pickers in their role of maintaining current inventory.",
+                importance: "Ensures inventory accuracy and flow of incoming items/products.",
+                tools: "Robotic shelves, sorting software, scanners",
+                note: "Inventory maintenance"
+            },
+            packer: {
+                title: "Packer",
+                responsibility: "Packs items into boxes, adds protection, and labels packages for shipment.",
+                connections: "Depends on Pickers for correct items and hands off to Shipping Associates for dispatch.",
+                importance: "Ensures safe, accurate, and timely delivery of orders.",
+                tools: "Scanners, fulfillment software",
+                note: "Last look at product"
+            },
+            picker: {
+                title: "Picker",
+                responsibility: "Retrieves products from shelves according to customer orders using scanning devices.",
+                connections: "Relies on Stowers to keep items properly organized and on Packers to prepare orders after picking.",
+                importance: "Directly affects order speed and accuracy.",
+                tools: "Scanners, robotic shelves, fulfillment software",
+                note: "Order prep"
+            },
+            manager: {
+                title: "Area Manager",
+                responsibility: "Manages entire zones, ensuring productivity, safety, and quality standards are met.",
+                connections: "Reports to Area Managers, collaborates with frontline workers.",
+                importance: "Aligns day-to-day operations with larger business goals.",
+                tools: "AWS, tracking software",
+                note: "Operations management"
+            },
+            technician: {
+                title: "Robotics Technician",
+                responsibility: "Maintains the robots and systems that move inventory and assists when automated processes fail.",
+                connections: "Works with Pickers and Stowers when machines misplace or stall items.",
+                importance: "Keeps automation running smoothly.",
+                tools: "Custom safety equipment, AWS",
+                note: "Highly technical maintenance"
+            },
+            assistant: {
+                title: "Process Assistant",
+                responsibility: "Oversees small teams, monitors performance, and ensures targets are met.",
+                connections: "Leads Process Assistants and coordinates between upper management and floor teams.",
+                importance: "Keeps workflows efficient and ensures daily operational goals are achieved.",
+                tools: "AWS, tracking software",
+                note: "Area lead"
+            }
+        };
+        
+        document.querySelectorAll('.role-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const role = this.dataset.role;
+                showDetail(role);
+            });
+        });
+        
+        function showDetail(role) {
+            const data = roleData[role];
+            const content = `
+                <h2 style="color: #ff9900; margin-bottom: 20px; font-size: 1.8em;">${data.title}</h2>
+                <div style="margin-bottom: 15px;">
+                    <strong style="color: #ff9900;">Main Responsibility:</strong>
+                    <p style="margin-top: 5px; line-height: 1.6;">${data.responsibility}</p>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong style="color: #ff9900;">Who They Work With:</strong>
+                    <p style="margin-top: 5px; line-height: 1.6;">${data.connections}</p>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong style="color: #ff9900;">Why This Role Matters:</strong>
+                    <p style="margin-top: 5px; line-height: 1.6;">${data.importance}</p>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong style="color: #ff9900;">Tools & Systems:</strong>
+                    <p style="margin-top: 5px; line-height: 1.6;">${data.tools}</p>
+                </div>
+                <div style="background: rgba(255, 153, 0, 0.2); padding: 10px; border-radius: 8px; margin-top: 15px;">
+                    <strong style="color: #ffb84d;">Key Note:</strong>
+                    <p style="margin-top: 5px;">${data.note}</p>
+                </div>
+            `;
+            
+            document.getElementById('detailContent').innerHTML = content;
+            document.getElementById('overlay').classList.add('show');
+            document.getElementById('detailPanel').classList.add('show');
+        }
+        
+        function closeDetail() {
+            document.getElementById('overlay').classList.remove('show');
+            document.getElementById('detailPanel').classList.remove('show');
+        }
+        
+        document.getElementById('overlay').addEventListener('click', closeDetail);
+    </script>
+</body>
+</html>
